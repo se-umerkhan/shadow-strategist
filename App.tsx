@@ -4,7 +4,6 @@ import { VoiceService } from './services/voiceService';
 import { LORE_LIBRARY, COORDINATE_TO_LORE_KEY, PieceIdentity, PIECE_TYPE_DATA, getBookMove } from './constants';
 import { Mic, MicOff, RefreshCw, Terminal, Cpu, Zap, Activity, ShieldCheck, Skull, MessageSquare, Target, AudioLines, Search, Undo2, Award, AlertTriangle } from 'lucide-react';
 
-
 const engine = new ChessEngine();
 const voice = new VoiceService();
 const ASSET_ROOT = window.location.origin + '/assets/';
@@ -366,13 +365,26 @@ const App: React.FC = () => {
       : `Sector ${selectedSquare.toUpperCase()} clear. ${id?.name || "Unit"} maintaining structural baseline.`;
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const resp = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
-        contents: `Persona: ${id?.name}, role ${id?.role}. Context: Chess board square ${selectedSquare.toUpperCase()}. Status: ${isAttacked ? 'UNDER ATTACK' : 'SAFE'}. Action: One very concise cyberpunk report. No special characters like asterisks or hashtags.`,
+      const response = await fetch('/.netlify/functions/tactical-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pieceName: id?.name || 'Unit',
+          role: id?.role || 'Unknown',
+          square: selectedSquare.toUpperCase(),
+          isAttacked,
+        }),
       });
-      if (resp.text) msg = resp.text.trim();
-    } catch (e) {}
+
+      if (response.ok) {
+        const data: { text?: string } = await response.json();
+        if (typeof data.text === 'string' && data.text.trim()) {
+          msg = data.text.trim();
+        }
+      }
+    } catch (e) {
+      // Keep the existing local tactical message if the Gemini service is unavailable.
+    }
 
     setAnalysisPulse(isAttacked ? 'red' : 'green');
 
