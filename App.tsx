@@ -3,7 +3,7 @@ import { ChessEngine } from './services/chessLogic';
 import { VoiceService } from './services/voiceService';
 import { LORE_LIBRARY, COORDINATE_TO_LORE_KEY, PieceIdentity, PIECE_TYPE_DATA, getBookMove } from './constants';
 import { Mic, MicOff, RefreshCw, Terminal, Cpu, Zap, Activity, ShieldCheck, Skull, MessageSquare, Target, AudioLines, Search, Undo2, Award, AlertTriangle } from 'lucide-react';
-import { GoogleGenAI } from "@google/genai";
+
 
 const engine = new ChessEngine();
 const voice = new VoiceService();
